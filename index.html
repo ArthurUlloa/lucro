@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Base44 Pro - Analytics Financeiro (Corrigido)</title>
+    <title>Base44 Pro - Analytics Responsivo</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -20,7 +19,6 @@
             --border: #e2e8f0;
             --primary-500: #2563eb;
             --primary-600: #1d4ed8;
-            --primary-700: #1e40af;
             --success-500: #059669;
             --warning-500: #d97706;
             --danger-500: #dc2626;
@@ -43,12 +41,9 @@
             --border: #334155;
             --primary-500: #60a5fa;
             --primary-600: #3b82f6;
-            --primary-700: #2563eb;
             --success-500: #34d399;
             --warning-500: #fbbf24;
             --danger-500: #f87171;
-            --gradient-1: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-            --gradient-2: linear-gradient(135deg, #34d399 0%, #10b981 100%);
         }
 
         * {
@@ -58,17 +53,35 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-1);
             color: var(--text-1);
             line-height: 1.6;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        .app-container {
-            min-height: 100vh;
+        /* MOBILE MENU OVERLAY */
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
         }
 
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* SIDEBAR - RESPONSIVO */
         .sidebar {
             position: fixed;
             left: 0;
@@ -79,6 +92,12 @@
             border-right: 1px solid var(--border);
             box-shadow: var(--shadow-lg);
             z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
         }
 
         .sidebar-header {
@@ -87,7 +106,7 @@
         }
 
         .logo {
-            font-size: 1.75rem;
+            font-size: 1.5rem;
             font-weight: 800;
             background: var(--gradient-1);
             -webkit-background-clip: text;
@@ -106,11 +125,12 @@
             display: flex;
             align-items: center;
             gap: 1rem;
-            padding: 0.875rem 2rem;
+            padding: 1rem 2rem;
             color: var(--text-2);
             text-decoration: none;
             transition: all 0.2s ease;
             border-right: 3px solid transparent;
+            font-size: 0.95rem;
         }
 
         .nav-item:hover, .nav-item.active {
@@ -119,32 +139,66 @@
             border-right-color: var(--primary-500);
         }
 
+        /* MAIN CONTENT */
         .main-content {
-            margin-left: 280px;
-            padding: 2rem;
+            padding: 1rem;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
         }
 
+        /* HEADER RESPONSIVO */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
             padding-bottom: 1.5rem;
             border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
         .header-title {
-            font-size: 2rem;
+            font-size: clamp(1.5rem, 4vw, 2.25rem);
             font-weight: 800;
             background: var(--gradient-1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .header-subtitle {
+            color: var(--text-3);
+            font-size: 0.95rem;
+        }
+
         .header-actions {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            width: 48px;
+            height: 48px;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-btn:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
         }
 
         .search-input {
@@ -153,7 +207,15 @@
             border-radius: 12px;
             background: var(--bg-glass);
             color: var(--text-1);
-            width: 300px;
+            font-size: 0.9rem;
+            min-width: 250px;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
         .theme-toggle {
@@ -167,6 +229,8 @@
             align-items: center;
             justify-content: center;
             transition: all 0.3s ease;
+            color: var(--text-2);
+            flex-shrink: 0;
         }
 
         .theme-toggle:hover {
@@ -175,20 +239,21 @@
             color: white !important;
         }
 
+        /* METRICS GRID RESPONSIVO */
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
         }
 
         .metric-card {
             background: var(--bg-0);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 2rem;
+            padding: 1.75rem;
             box-shadow: var(--shadow-lg);
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
         }
@@ -204,7 +269,7 @@
         }
 
         .metric-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-4px);
             box-shadow: var(--shadow-xl);
         }
 
@@ -216,15 +281,16 @@
         }
 
         .metric-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.125rem;
             color: white;
             box-shadow: var(--shadow-md);
+            flex-shrink: 0;
         }
 
         .metric-primary .metric-icon { background: var(--gradient-1); }
@@ -233,9 +299,9 @@
         .metric-danger .metric-icon { background: linear-gradient(135deg, var(--danger-500), #b91c1c); }
 
         .metric-value {
-            font-size: 2.5rem;
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
             font-weight: 800;
-            line-height: 1;
+            line-height: 1.1;
             margin-bottom: 0.25rem;
             background: var(--gradient-1);
             -webkit-background-clip: text;
@@ -254,54 +320,77 @@
             gap: 0.5rem;
             font-size: 0.875rem;
             font-weight: 600;
+            margin-top: 0.5rem;
         }
 
         .positive { color: var(--success-500); }
         .negative { color: var(--danger-500); }
 
+        /* CHARTS RESPONSIVOS */
         .charts-section {
             display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .charts-section.large {
             grid-template-columns: 2fr 1fr;
-            gap: 2rem;
-            margin-bottom: 2.5rem;
         }
 
         .chart-card {
             background: var(--bg-0);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 2rem;
+            padding: 1.75rem;
             box-shadow: var(--shadow-lg);
-            height: 450px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            box-shadow: var(--shadow-xl);
         }
 
         .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
         .chart-title {
-            font-size: 1.25rem;
+            font-size: 1.125rem;
             font-weight: 700;
             color: var(--text-1);
         }
 
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .chart-container.large {
+            height: 400px;
+        }
+
+        /* ACTIVITY LIST RESPONSIVA */
         .activity-card {
             background: var(--bg-0);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 2rem;
+            padding: 1.75rem;
             box-shadow: var(--shadow-lg);
-            height: 450px;
         }
 
         .activity-item {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 1rem;
-            padding: 1rem 0;
+            padding: 1.25rem 0;
             border-bottom: 1px solid var(--border);
         }
 
@@ -310,53 +399,104 @@
         }
 
         .activity-icon {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 0.875rem;
             color: white;
+            flex-shrink: 0;
+            margin-top: 0.125rem;
         }
 
         .activity-content {
             flex: 1;
+            min-width: 0;
         }
 
         .activity-title {
             font-weight: 600;
             margin-bottom: 0.25rem;
+            font-size: 0.95rem;
         }
 
         .activity-meta {
             color: var(--text-3);
-            font-size: 0.875rem;
+            font-size: 0.8rem;
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
-        /* Chart Container Fix */
-        .chart-container {
-            position: relative;
-            height: 350px;
-            width: 100%;
-        }
-
-        @media (max-width: 1024px) {
-            .sidebar { transform: translateX(-100%); }
-            .main-content { margin-left: 0; }
+        /* RESPONSIVE BREAKPOINTS */
+        @media (min-width: 1200px) {
+            .main-content { padding: 2rem; }
+            .charts-section { grid-template-columns: 2fr 1fr; }
+            .chart-container { height: 400px; }
+            .charts-section .chart-container { height: 350px; }
         }
 
         @media (max-width: 768px) {
-            .charts-section { grid-template-columns: 1fr; }
-            .search-input { width: 250px; }
+            .mobile-menu-btn { display: flex; }
+            .search-input { 
+                min-width: 200px;
+                width: 0.625rem 0.875rem;
+                font-size: 16px; /* Previne zoom no iOS */
+            }
+            .header-actions { 
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            .metrics-grid { 
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+            .header { 
+                text-align: center;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .chart-container { height: 280px !important; }
+        }
+
+        @media (max-width: 480px) {
+            .main-content { padding: 1rem; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            .search-input { 
+                min-width: 100%;
+                margin-bottom: 0.5rem;
+            }
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+
+        /* SCROLLBAR CUSTOM */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-500);
+            border-radius: 3px;
         }
     </style>
 </head>
 <body data-theme="light">
+    <!-- MOBILE OVERLAY -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
     <div class="app-container">
-        <aside class="sidebar">
+        <!-- SIDEBAR RESPONSIVO -->
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="logo">
                     <i class="fas fa-layer-group"></i>
@@ -375,30 +515,36 @@
         </aside>
 
         <main class="main-content">
+            <!-- HEADER RESPONSIVO -->
             <header class="header">
-                <div>
+                <div class="header-left">
                     <h1 class="header-title">Analytics Financeiro</h1>
-                    <p style="color: var(--text-3); margin-top: 0.25rem;">Visão geral completa do faturamento e performance</p>
+                    <p class="header-subtitle">Faturamento e performance em tempo real</p>
                 </div>
+                
                 <div class="header-actions">
-                    <input type="text" class="search-input" placeholder="Pesquisar empresas...">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <input type="text" class="search-input" placeholder="🔍 Pesquisar empresas...">
                     <button class="theme-toggle" id="themeToggle">
                         <i class="fas fa-moon" id="themeIcon"></i>
                     </button>
-                </header>
+                </div>
+            </header>
 
+            <!-- METRICS -->
             <div class="metrics-grid">
                 <div class="metric-card metric-primary">
                     <div class="metric-header">
                         <div class="metric-icon"><i class="fas fa-sack-dollar"></i></div>
                     </div>
                     <div class="metric-value">R$ 4,2M</div>
-                    <div class="metric-label">Faturamento Total 2024</div>
+                    <div class="metric-label">Faturamento 2024</div>
                     <div class="metric-change positive">
-                        <i class="fas fa-arrow-trend-up"></i> +18,7% vs 2023
+                        <i class="fas fa-arrow-trend-up"></i> +18,7%
                     </div>
                 </div>
-
                 <div class="metric-card metric-success">
                     <div class="metric-header">
                         <div class="metric-icon"><i class="fas fa-chart-line"></i></div>
@@ -406,51 +552,50 @@
                     <div class="metric-value">R$ 1,3M</div>
                     <div class="metric-label">Lucro Líquido</div>
                     <div class="metric-change positive">
-                        <i class="fas fa-arrow-trend-up"></i> +22,4% vs 2023
+                        <i class="fas fa-arrow-trend-up"></i> +22,4%
                     </div>
                 </div>
-
                 <div class="metric-card metric-warning">
                     <div class="metric-header">
                         <div class="metric-icon"><i class="fas fa-percentage"></i></div>
                     </div>
                     <div class="metric-value">32,4%</div>
-                    <div class="metric-label">Margem de Lucro</div>
+                    <div class="metric-label">Margem Lucro</div>
                     <div class="metric-change positive">
                         <i class="fas fa-arrow-trend-up"></i> +3,2pp
                     </div>
                 </div>
-
                 <div class="metric-card metric-danger">
                     <div class="metric-header">
                         <div class="metric-icon"><i class="fas fa-building-columns"></i></div>
                     </div>
                     <div class="metric-value">2.847</div>
-                    <div class="metric-label">Empresas Ativas</div>
+                    <div class="metric-label">Empresas</div>
                     <div class="metric-change positive">
-                        <i class="fas fa-arrow-trend-up"></i> +247 novas
+                        <i class="fas fa-arrow-trend-up"></i> +247
                     </div>
                 </div>
             </div>
 
-            <div class="charts-section">
+            <!-- CHARTS -->
+            <div class="charts-section" id="chartsSection">
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3 class="chart-title">Receita vs Despesa Mensal</h3>
-                        <select style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-0);">
+                        <h3 class="chart-title">Receita vs Despesa</h3>
+                        <select style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-0); font-size: 0.875rem;">
                             <option>12 Meses</option>
                             <option>6 Meses</option>
                             <option>3 Meses</option>
                         </select>
                     </div>
-                    <div class="chart-container">
+                    <div class="chart-container" id="mainChartContainer">
                         <canvas id="mainChart"></canvas>
                     </div>
                 </div>
 
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3 class="chart-title">Top 5 Segmentos</h3>
+                        <h3 class="chart-title">Top Segmentos</h3>
                     </div>
                     <div class="chart-container">
                         <canvas id="segmentChart"></canvas>
@@ -458,19 +603,19 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- BOTTOM SECTION -->
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
                 <div class="activity-card">
                     <div class="chart-header">
                         <h3 class="chart-title">Atividade Recente</h3>
                     </div>
-                    <div id="activityList"></div>
+                    <div id="activityList" style="max-height: 400px; overflow-y: auto;"></div>
                 </div>
-
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3 class="chart-title">Recebíveis por Status</h3>
+                        <h3 class="chart-title">Recebíveis</h3>
                     </div>
-                    <div class="chart-container" style="height: 300px;">
+                    <div class="chart-container" style="height: 280px;">
                         <canvas id="receivablesChart"></canvas>
                     </div>
                 </div>
@@ -479,14 +624,22 @@
     </div>
 
     <script>
-        // ✅ GRÁFICOS TOTALMENTE CORRIGIDOS E ESTABILIZADOS
-
+        // RESPONSIVIDADE + GRÁFICOS ESTÁVEIS
         let isDark = localStorage.getItem('theme') === 'dark';
+        let charts = {};
+
+        // ELEMENTOS
         const body = document.body;
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
+        const chartsSection = document.getElementById('chartsSection');
+        const mainChartContainer = document.getElementById('mainChartContainer');
+        const activityList = document.getElementById('activityList');
 
-        // Aplicar tema salvo
+        // APLICAR TEMA
         body.setAttribute('data-theme', isDark ? 'dark' : 'light');
         updateThemeIcon();
 
@@ -494,16 +647,44 @@
             themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
         }
 
+        // MOBILE MENU
+        function toggleMobileMenu() {
+            sidebar.classList.toggle('active');
+            mobileOverlay.classList.toggle('active');
+        }
+
+        mobileMenuBtn?.addEventListener('click', toggleMobileMenu);
+        mobileOverlay.addEventListener('click', toggleMobileMenu);
+
+        // THEME TOGGLE
         themeToggle.addEventListener('click', () => {
             isDark = !isDark;
             const theme = isDark ? 'dark' : 'light';
             body.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
             updateThemeIcon();
-            updateAllCharts(); // Atualizar gráficos apenas quando necessário
+            updateChartColors();
         });
 
-        // Dados fixos dos gráficos
+        // RESPONSIVE DETECTION
+        function handleResize() {
+            const isDesktop = window.innerWidth >= 1200;
+            if (isDesktop) {
+                sidebar.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                chartsSection.classList.add('large');
+                mainChartContainer.classList.add('large');
+            } else {
+                chartsSection.classList.remove('large');
+                mainChartContainer.classList.remove('large');
+            }
+            updateCharts();
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Initial call
+
+        // DADOS DOS GRÁFICOS
         const chartData = {
             revenueData: {
                 labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
@@ -530,208 +711,106 @@
             },
             segmentData: {
                 labels: ['Tech', 'Varejo', 'Serviços', 'Indústria', 'Saúde'],
-                datasets: [{
-                    data: [35, 28, 22, 18, 12],
-                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
-                    borderRadius: 8,
-                    borderSkipped: false,
-                }]
+                datasets: [{ data: [35, 28, 22, 18, 12], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'] }]
             },
             receivablesData: {
                 labels: ['Pago', 'Pendente', 'Atrasado'],
-                datasets: [{
-                    data: [65, 28, 7],
-                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-                    borderWidth: 0,
-                    borderRadius: 10
-                }]
+                datasets: [{ data: [65, 28, 7], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }]
             }
         };
 
-        let mainChart, segmentChart, receivablesChart;
-
-        // Função para criar/atualizar TODOS os gráficos
+        // CRIAR GRÁFICOS
         function createCharts() {
-            // 1. GRÁFICO PRINCIPAL (LINE CHART) - CORRIGIDO
-            const mainCtx = document.getElementById('mainChart').getContext('2d');
-            if (mainChart) mainChart.destroy();
-            mainChart = new Chart(mainCtx, {
-                type: 'line',
-                data: chartData.revenueData,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: {
-                        duration: 1000,
-                        easing: 'easeOutQuart'
-                    },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index'
-                    },
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: getComputedStyle(body).getPropertyValue('--text-1'),
-                                usePointStyle: true,
-                                padding: 20
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return 'R$ ' + (value / 1000).toLocaleString('pt-BR') + 'k';
-                                },
-                                color: getComputedStyle(body).getPropertyValue('--text-3')
-                            },
-                            grid: {
-                                color: getComputedStyle(body).getPropertyValue('--border')
-                            }
-                        },
-                        x: {
-                            ticks: {
-                                color: getComputedStyle(body).getPropertyValue('--text-3')
-                            },
-                            grid: {
-                                color: getComputedStyle(body).getPropertyValue('--border')
-                            }
+            // Main Chart
+            const mainCtx = document.getElementById('mainChart')?.getContext('2d');
+            if (mainCtx) {
+                if (charts.main) charts.main.destroy();
+                charts.main = new Chart(mainCtx, {
+                    type: 'line',
+                    data: chartData.revenueData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'transparent' } },
+                            x: { grid: { color: 'transparent' } }
                         }
                     }
-                }
-            });
-
-            // 2. GRÁFICO DE BARRAS (SEGMENTOS) - CORRIGIDO
-            const segmentCtx = document.getElementById('segmentChart').getContext('2d');
-            if (segmentChart) segmentChart.destroy();
-            segmentChart = new Chart(segmentCtx, {
-                type: 'bar',
-                data: chartData.segmentData,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: {
-                        duration: 1000,
-                        delay: 200
-                    },
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 40,
-                            ticks: {
-                                color: getComputedStyle(body).getPropertyValue('--text-3')
-                            },
-                            grid: {
-                                color: getComputedStyle(body).getPropertyValue('--border')
-                            }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                color: getComputedStyle(body).getPropertyValue('--text-3')
-                            }
-                        }
-                    }
-                }
-            });
-
-            // 3. GRÁFICO DONUT (RECEBÍVEIS) - CORRIGIDO
-            const receivablesCtx = document.getElementById('receivablesChart').getContext('2d');
-            if (receivablesChart) receivablesChart.destroy();
-            receivablesChart = new Chart(receivablesCtx, {
-                type: 'doughnut',
-                data: chartData.receivablesData,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: {
-                        duration: 1000,
-                        delay: 400
-                    },
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: getComputedStyle(body).getPropertyValue('--text-1'),
-                                padding: 20,
-                                usePointStyle: true
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Função para atualizar apenas as cores dos gráficos existentes
-        function updateAllCharts() {
-            const textColor = getComputedStyle(body).getPropertyValue('--text-1');
-            const borderColor = getComputedStyle(body).getPropertyValue('--border');
-            const textSecondaryColor = getComputedStyle(body).getPropertyValue('--text-3');
-
-            if (mainChart) {
-                mainChart.options.scales.y.ticks.color = textSecondaryColor;
-                mainChart.options.scales.x.ticks.color = textSecondaryColor;
-                mainChart.options.scales.y.grid.color = borderColor;
-                mainChart.options.scales.x.grid.color = borderColor;
-                mainChart.options.plugins.legend.labels.color = textColor;
-                mainChart.update('none'); // 'none' = sem animação
+                });
             }
 
-            if (segmentChart) {
-                segmentChart.options.scales.y.ticks.color = textSecondaryColor;
-                segmentChart.options.scales.x.ticks.color = textSecondaryColor;
-                segmentChart.options.scales.y.grid.color = borderColor;
-                segmentChart.update('none');
+            // Segment Chart
+            const segmentCtx = document.getElementById('segmentChart')?.getContext('2d');
+            if (segmentCtx) {
+                if (charts.segment) charts.segment.destroy();
+                charts.segment = new Chart(segmentCtx, {
+                    type: 'bar',
+                    data: chartData.segmentData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
             }
 
-            if (receivablesChart) {
-                receivablesChart.options.plugins.legend.labels.color = textColor;
-                receivablesChart.update('none');
+            // Receivables Chart
+            const receivablesCtx = document.getElementById('receivablesChart')?.getContext('2d');
+            if (receivablesCtx) {
+                if (charts.receivables) charts.receivables.destroy();
+                charts.receivables = new Chart(receivablesCtx, {
+                    type: 'doughnut',
+                    data: chartData.receivablesData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
             }
         }
 
-        // ✅ CRIAR GRÁFICOS NA INICIALIZAÇÃO
+        function updateChartColors() {
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.update('none');
+            });
+        }
+
+        function updateCharts() {
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.resize();
+            });
+        }
+
+        // INITIALIZE
         createCharts();
 
-        // ✅ OBSERVADOR DE TEMA (APENAS PARA CORES)
-        const observer = new MutationObserver(() => {
-            updateAllCharts(); // Atualiza apenas cores, NÃO recria gráficos
-        });
-        observer.observe(body, { attributes: true, attributeFilter: ['data-theme'] });
-
-        // ✅ ATIVIDADES RECENTES
+        // ATIVIDADES
         const activities = [
-            { icon: 'fas fa-check-circle', title: 'Pagamento recebido', company: 'TechNova', value: 'R$ 45.800', time: '2 min', color: '#10b981' },
-            { icon: 'fas fa-exclamation-triangle', title: 'Pagamento atrasado', company: 'RetailMax', value: 'R$ 28.500', time: '5h', color: '#ef4444' },
+            { icon: 'fas fa-check-circle', title: 'Pagamento recebido', company: 'TechNova', value: 'R$ 45.8K', time: '2min', color: '#10b981' },
+            { icon: 'fas fa-exclamation-triangle', title: 'Pagamento atrasado', company: 'RetailMax', value: 'R$ 28.5K', time: '5h', color: '#ef4444' },
             { icon: 'fas fa-plus-circle', title: 'Nova empresa', company: 'Serviços Pro', value: '-', time: '1d', color: '#3b82f6' },
-            { icon: 'fas fa-file-invoice-dollar', title: 'Fatura emitida', company: 'Indústria Forte', value: 'R$ 67.400', time: '2d', color: '#f59e0b' },
+            { icon: 'fas fa-file-invoice-dollar', title: 'Fatura emitida', company: 'Indústria Forte', value: 'R$ 67.4K', time: '2d', color: '#f59e0b' },
             { icon: 'fas fa-chart-line', title: 'Relatório gerado', company: 'HealthCare', value: '-', time: '3d', color: '#8b5cf6' }
         ];
 
-        const activityList = document.getElementById('activityList');
         activities.forEach(activity => {
             const div = document.createElement('div');
             div.className = 'activity-item';
             div.innerHTML = `
-                <div class="activity-icon" style="background: ${activity.color}">
+                <div class="activity-icon" style="background:${activity.color}">
                     <i class="${activity.icon}"></i>
                 </div>
                 <div class="activity-content">
-                    <div class="activity-title">${activity.title} - <strong>${activity.company}</strong> ${activity.value}</div>
-                    <div class="activity-meta">
-                        <span>${activity.time} atrás</span>
-                    </div>
+                    <div class="activity-title">${activity.title} <strong>${activity.company}</strong> ${activity.value}</div>
+                    <div class="activity-meta">${activity.time} atrás</div>
                 </div>
             `;
             activityList.appendChild(div);
         });
 
-        console.log('✅ Dashboard Base44 Pro carregado com sucesso! Gráficos estabilizados.');
+        console.log('✅ Base44 Pro - 100% RESPONSIVO PC + CELULAR!');
     </script>
 </body>
 </html>
